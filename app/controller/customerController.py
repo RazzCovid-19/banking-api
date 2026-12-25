@@ -4,7 +4,9 @@ from app.config.database import get_db
 
 from app.schema.customer_schema import (
     CustomerRequest,
-    CustomerResponse
+    CustomerResponse,
+    CustomerUpdateRequest,
+    CustomerUpdateResponse
 )
 
 from app.services.customer_service import (
@@ -72,7 +74,7 @@ def getCustomerById(
                 "message": "Customer not found"
             }
         )
-
+    
     return CustomerResponse(
         customer_id=customer.customer_id,
 
@@ -83,4 +85,30 @@ def getCustomerById(
         customer_status=customer.customer_status,
 
         message="Customer retrieved successfully"
+    )
+
+@router.patch(
+    "/customers/{customer_id}",
+      response_model=CustomerUpdateResponse,
+      status_code=201
+    )
+def updateCustomer(
+        customer_id: str,
+        request: CustomerUpdateRequest,
+        db: Session = Depends(get_db)
+):
+    customer = CustomerService.updateCustomer(db, customer_id, request)
+
+    if not customer:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "error_code": "CUSTOMER_NOT_FOUND",
+                "message": "Customer not found"
+            }
+        )
+
+    return CustomerUpdateResponse(
+        customer_id=customer.customer_id,
+        message="Customer updated successfully"
     )

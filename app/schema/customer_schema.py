@@ -38,6 +38,22 @@ class CustomerRequest(BaseModel):
 
         return value
 
+class CustomerUpdateRequest(BaseModel):
+    email: EmailStr | None = None
+    mobile_number: str | None = None
+    address: str | None = Field(None,
+                         min_length=1,
+                         max_length=250
+                         )
+
+    @field_validator("mobile_number")
+    @classmethod
+    def validate_mobile(cls, value):
+        if value and not re.fullmatch(r"[6-9][0-9]{9}", value):
+            raise ValueError("Invalid phone number")
+
+        return value
+
 class CustomerResponse(BaseModel):
     customer_id: str
     customer_name: str
@@ -45,7 +61,9 @@ class CustomerResponse(BaseModel):
     customer_status: str
     message: str
 
-
+class CustomerUpdateResponse(BaseModel):
+    customer_id: str
+    message: str
 
 
 

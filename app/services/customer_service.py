@@ -48,6 +48,26 @@ class CustomerService:
         except Exception:
             raise CustomerAlreadyExist("Customer with this email or mobile already exists")
 
-    def getCustomerbyId(db: Session, customerId):
+    @staticmethod
+    def getCustomerbyId(db: Session, customerId: str):
         return CustomerRepository.get_customer(db, customerId)
+
+    @staticmethod
+    def updateCustomer(db: Session, customerId: str, request):
+        customer = CustomerRepository.get_customer(db, customerId)
+
+        if not customer:
+            return None
+
+        if request.email:
+            customer.email = str(request.email)
+
+        if request.mobile_number:
+            customer.mobile_number = request.mobile_number
+
+        if request.address:
+            customer.address = request.address
+
+        updated_customer = CustomerRepository.update_customer(db, customer)
+        return updated_customer
     

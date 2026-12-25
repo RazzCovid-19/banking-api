@@ -42,3 +42,16 @@ class CustomerRepository:
     @staticmethod
     def get_customer(db: Session, custoer_id: str) -> Customer | None:
         return db.query(Customer).filter(Customer.customer_id == custoer_id).first()
+
+    @staticmethod
+    def update_customer(db: Session, customer: Customer):
+        try:
+            db.add(customer)
+            db.commit()
+            db.refresh(customer)
+            return customer
+        except Exception:
+            db.rollback()
+            raise
+
+    
